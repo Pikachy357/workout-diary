@@ -10,19 +10,19 @@ public class Workout implements Describable {
     private final String name;
     private final List<Exercise> exercises;
 
-    public Workout(LocalDate workoutDate, String name, List<Exercise> exercise) {
+    public Workout(LocalDate workoutDate, String name, List<Exercise> exercises) {
         if (workoutDate == null) {
             throw new IllegalArgumentException("Дата не может быть null");
         }
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Имя null или пустое");
         }
-        if (exercise == null) {
+        if (exercises == null) {
             throw new IllegalArgumentException("Список упражнения не может быть null");
         }
         this.workoutDate = workoutDate;
         this.name = name;
-        this.exercises = new ArrayList<>(exercise);
+        this.exercises = new ArrayList<>(exercises);
     }
 
     public LocalDate getWorkoutDate() {
