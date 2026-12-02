@@ -7,10 +7,8 @@ import io.github.pikachy357.workoutdiary.model.Exercise;
 import io.github.pikachy357.workoutdiary.model.ExerciseSet;
 import io.github.pikachy357.workoutdiary.model.Workout;
 import io.github.pikachy357.workoutdiary.storage.JdbcWorkoutStorage;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -29,6 +27,7 @@ public class WorkoutController {
         return storage.loadAll();
     }
     @PostMapping("/workouts")
+    @ResponseStatus(HttpStatus.CREATED)
     public void createWorkout(@RequestBody WorkoutRequest request) throws SQLException{
         List<Exercise> exercises = new ArrayList<>();
         for(ExerciseRequest exerciseRequest: request.exercises()){
