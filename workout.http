@@ -1,15 +1,22 @@
+###
+
 POST http://localhost:8080/workouts
 Content-Type: application/json
 
 {
-  "workoutDate": "2026-11-30",
-  "name": "Проверка POST",
+  "workoutDate": "2026-12-03",
+  "name": "Leg day",
   "exercises": [
     {
-      "name": "Жим лёжа",
-      "description": "Со штангой",
+      "name": "Squat",
+      "description": "",
       "sets": [
-        { "weight": 102.5, "reps": 8, "difficulty": 8, "comment": "Первый подход" }
+        {
+          "weight": -100,
+          "reps": 10,
+          "difficulty": 8,
+          "comment": ""
+        }
       ]
     }
   ]
