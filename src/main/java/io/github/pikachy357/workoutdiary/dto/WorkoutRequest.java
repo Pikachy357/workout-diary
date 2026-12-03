@@ -7,4 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
 
-public record WorkoutRequest (@NotNull LocalDate workoutDate, @NotBlank String name, @NotEmpty List<@Valid ExerciseRequest> exercises){}
+public record WorkoutRequest
+        (@NotNull(message = "Дата не может быть null") LocalDate workoutDate,
+         @NotBlank(message = "Название тренировки не может быть пустым") String name,
+         @NotEmpty(message = "Список упражнения не может быть пустым") List<@NotNull(message = "Упражнение не может быть null") @Valid ExerciseRequest> exercises){}
