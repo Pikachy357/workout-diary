@@ -7,6 +7,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,6 +34,25 @@ public class GlobalExceptionHandler {
     public Map<String, String> handleUnreadableMessage(
             HttpMessageNotReadableException e
     ) {
+        if (e.getCause() instanceof InvalidFormatException ex && !ex.getPath().isEmpty()){
+            StringBuilder path = new StringBuilder();
+            for(JacksonException.Reference reference : ex.getPath()){
+                String property = reference.getPropertyName();
+                if(property != null){
+                    if (!path.isEmpty()){
+                        path.append(".");
+                    }
+                    path.append(property);
+                } else if (reference.getIndex() >= 0) {
+                    path.append("[")
+                        .append(reference.getIndex())
+                        .append("]");
+                }
+            }
+            if (!path.isEmpty()){
+                return Map.of(path.toString(), "Некорректный формат данных");
+            }
+        }
         return Map.of("error", "Некорректный формат данных");
     }
 }
