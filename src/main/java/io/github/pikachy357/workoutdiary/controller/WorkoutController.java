@@ -9,11 +9,13 @@ import io.github.pikachy357.workoutdiary.model.Workout;
 import io.github.pikachy357.workoutdiary.storage.JdbcWorkoutStorage;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class WorkoutController {
@@ -40,5 +42,10 @@ public class WorkoutController {
         }
         Workout workout = new Workout(request.workoutDate(), request.name(), exercises);
         storage.save(workout);
+    }
+
+    @GetMapping("/workouts/{id}")
+    public ResponseEntity<Workout> getWorkoutById(@PathVariable("id") long id) throws SQLException{
+            return ResponseEntity.of(storage.findById(id));
     }
 }

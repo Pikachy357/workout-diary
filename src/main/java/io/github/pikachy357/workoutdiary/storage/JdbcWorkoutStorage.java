@@ -8,6 +8,7 @@ import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 
 public class JdbcWorkoutStorage {
@@ -25,6 +26,23 @@ public class JdbcWorkoutStorage {
             return loadWorkouts(connection);
         }
     }
+    public Optional<Workout> findById(long id) throws SQLException {
+        String sql = "SELECT * FROM workouts WHERE id = ?";
+        try (Connection connection = DriverManager.getConnection(url, user, password);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+            try (ResultSet rows = statement.executeQuery();){
+                if (rows.next()){
+                    LocalDate date = rows.getObject("workout_date", LocalDate.class);
+                    String name = rows.getString("name");
+                    Workout workout = new Workout(date, name, loadExercise(connection, id));
+                    return Optional.of(workout);
+                } else {
+                    return Optional.empty();
+                }
+            }
+        }
+    }
 
     private List<Workout> loadWorkouts(Connection connection) throws SQLException {
         String sql = "SELECT * FROM workouts ORDER BY id";
@@ -32,38 +50,36 @@ public class JdbcWorkoutStorage {
         try (PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet rows = statement.executeQuery()) {
             while (rows.next()) {
-                int workouts_id = rows.getInt("id");
+                long workoutsId = rows.getLong("id");
                 LocalDate date = rows.getObject("workout_date", LocalDate.class);
                 String name = rows.getString("name");
-                workouts.add(new Workout(date, name, loadExercise(connection, workouts_id)));
+                workouts.add(new Workout(date, name, loadExercise(connection, workoutsId)));
             }
         }
         return workouts;
     }
 
-    public List<Exercise> loadExercise(Connection connection,int id) throws SQLException{
+    public List<Exercise> loadExercise(Connection connection, long id) throws SQLException{
         String sql = "SELECT * FROM exercises WHERE workout_id = ? ORDER BY id";
-        List<Workout> workouts = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, id);
+            statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery()){
                 List <Exercise> exercises = new ArrayList<>();
                 while (rows.next()) {
-                int exercise_id = rows.getInt("id");
+                long exerciseId = rows.getLong("id");
                 String name = rows.getString("name");
                 String description = rows.getString("description");
-                    exercises.add( new Exercise(name, description, loadSet(connection, exercise_id)));
+                    exercises.add( new Exercise(name, description, loadSet(connection, exerciseId)));
                 }
                 return exercises;
             }
         }
     }
 
-    public List<ExerciseSet> loadSet(Connection connection, int id) throws SQLException{
+    public List<ExerciseSet> loadSet(Connection connection, long id) throws SQLException{
         String sql = "SELECT * FROM exercise_sets WHERE exercise_id = ? ORDER BY id";
-        List<Workout> workouts = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, id);
+            statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery()){
                 List<ExerciseSet> sets = new ArrayList<>();
                 while (rows.next()) {
@@ -92,42 +108,42 @@ public class JdbcWorkoutStorage {
     }
 
     private void insertWorkoutWithExercises(Workout workout, Connection connection) throws SQLException {
-        int workoutId = insertWorkout(connection, workout);
+        long workoutId = insertWorkout(connection, workout);
         for (Exercise exercise : workout.getExercises()){
-            int exerciseId = insertExercise(connection, exercise, workoutId);
+            long exerciseId = insertExercise(connection, exercise, workoutId);
             for (ExerciseSet set: exercise.getSets()) {
                 insertExerciseSet(connection, set, exerciseId);
             }
         }
     }
 
-    private int insertWorkout(Connection connection, Workout workout) throws SQLException {
+    private long insertWorkout(Connection connection, Workout workout) throws SQLException {
         String sql = "INSERT INTO workouts (workout_date, name) VALUES (?, ?) RETURNING id";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setObject(1, workout.getWorkoutDate());
             statement.setString(2, workout.getName());
             try (ResultSet rows = statement.executeQuery()) {
                 rows.next();
-                return rows.getInt("id");
+                return rows.getLong("id");
             }
         }
     }
-    private int insertExercise(Connection connection, Exercise exercise, int workoutId) throws SQLException {
+    private long insertExercise(Connection connection, Exercise exercise, long workoutId) throws SQLException {
         String sql = "INSERT INTO exercises (workout_id, name, description) VALUES (?, ?, ?) RETURNING id";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, workoutId);
+            statement.setLong(1, workoutId);
             statement.setString(2, exercise.getName());
             statement.setString(3, exercise.getDescription());
             try (ResultSet rows = statement.executeQuery()) {
                 rows.next();
-                return rows.getInt("id");
+                return rows.getLong("id");
             }
         }
     }
-    private void insertExerciseSet(Connection connection, ExerciseSet set, int exerciseId) throws SQLException {
+    private void insertExerciseSet(Connection connection, ExerciseSet set, long exerciseId) throws SQLException {
         String sql = "INSERT INTO exercise_sets (exercise_id, weight, reps, difficulty, comment) VALUES (?, ?, ?, ?, ?);";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setInt(1, exerciseId);
+            statement.setLong(1, exerciseId);
             statement.setDouble(2, set.getWeight());
             statement.setInt(3, set.getReps());
             statement.setInt(4, set.getDifficulty());
