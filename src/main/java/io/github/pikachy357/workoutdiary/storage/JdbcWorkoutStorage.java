@@ -33,9 +33,10 @@ public class JdbcWorkoutStorage {
             statement.setLong(1, id);
             try (ResultSet rows = statement.executeQuery();){
                 if (rows.next()){
+                    long workoutId = rows.getLong("id");
                     LocalDate date = rows.getObject("workout_date", LocalDate.class);
                     String name = rows.getString("name");
-                    Workout workout = new Workout(date, name, loadExercise(connection, id));
+                    Workout workout = new Workout(workoutId, date, name, loadExercise(connection, workoutId));
                     return Optional.of(workout);
                 } else {
                     return Optional.empty();
@@ -53,7 +54,7 @@ public class JdbcWorkoutStorage {
                 long workoutsId = rows.getLong("id");
                 LocalDate date = rows.getObject("workout_date", LocalDate.class);
                 String name = rows.getString("name");
-                workouts.add(new Workout(date, name, loadExercise(connection, workoutsId)));
+                workouts.add(new Workout(workoutsId, date, name, loadExercise(connection, workoutsId)));
             }
         }
         return workouts;

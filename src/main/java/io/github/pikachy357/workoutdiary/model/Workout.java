@@ -9,8 +9,13 @@ public class Workout implements Describable {
     private final LocalDate workoutDate;
     private final String name;
     private final List<Exercise> exercises;
+    private final Long id;
 
     public Workout(LocalDate workoutDate, String name, List<Exercise> exercises) {
+        this(null, workoutDate, name, exercises);
+    }
+
+    public Workout(Long id, LocalDate workoutDate, String name, List<Exercise> exercises) {
         if (workoutDate == null) {
             throw new IllegalArgumentException("Дата не может быть null");
         }
@@ -20,9 +25,14 @@ public class Workout implements Describable {
         if (exercises == null) {
             throw new IllegalArgumentException("Список упражнения не может быть null");
         }
+        this.id = id;
         this.workoutDate = workoutDate;
         this.name = name;
         this.exercises = new ArrayList<>(exercises);
+    }
+
+    public Long getId(){
+        return id;
     }
 
     public LocalDate getWorkoutDate() {

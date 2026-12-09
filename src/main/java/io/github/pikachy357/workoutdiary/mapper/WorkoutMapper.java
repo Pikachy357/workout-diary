@@ -1,0 +1,41 @@
+package io.github.pikachy357.workoutdiary.mapper;
+
+import io.github.pikachy357.workoutdiary.dto.ExerciseResponse;
+import io.github.pikachy357.workoutdiary.dto.ExerciseSetResponse;
+import io.github.pikachy357.workoutdiary.dto.WorkoutResponse;
+import io.github.pikachy357.workoutdiary.model.Exercise;
+import io.github.pikachy357.workoutdiary.model.ExerciseSet;
+import io.github.pikachy357.workoutdiary.model.Workout;
+
+
+public class WorkoutMapper {
+
+    public static ExerciseSetResponse toResponse(ExerciseSet set) {
+        return new ExerciseSetResponse(set.getWeight(), set.getReps(), set.getDifficulty(),set.getComment());
+    }
+
+    public static ExerciseResponse toResponse(Exercise exercise) {
+        return new ExerciseResponse(
+                exercise.getName(),
+                exercise.getDescription(),
+                exercise.getTotalVolume(),
+                exercise.getMaxWeight(),
+                exercise.getAverageDifficulty(),
+                exercise.getSets().stream()
+                        .map(WorkoutMapper::toResponse)
+                        .toList()
+        );
+    }
+
+    public static WorkoutResponse toResponse(Workout workout){
+        return new WorkoutResponse(
+                workout.getId(),
+                workout.getWorkoutDate(),
+                workout.getName(),
+                workout.getTotalVolume(),
+                workout.getExercises().stream()
+                        .map(WorkoutMapper::toResponse)
+                        .toList()
+        );
+    }
+}

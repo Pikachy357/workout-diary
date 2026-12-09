@@ -3,6 +3,8 @@ package io.github.pikachy357.workoutdiary.controller;
 import io.github.pikachy357.workoutdiary.dto.ExerciseRequest;
 import io.github.pikachy357.workoutdiary.dto.ExerciseSetRequest;
 import io.github.pikachy357.workoutdiary.dto.WorkoutRequest;
+import io.github.pikachy357.workoutdiary.dto.WorkoutResponse;
+import io.github.pikachy357.workoutdiary.mapper.WorkoutMapper;
 import io.github.pikachy357.workoutdiary.model.Exercise;
 import io.github.pikachy357.workoutdiary.model.ExerciseSet;
 import io.github.pikachy357.workoutdiary.model.Workout;
@@ -26,8 +28,10 @@ public class WorkoutController {
     }
 
     @GetMapping("/workouts")
-    public List<Workout> getWorkouts() throws SQLException {
-        return storage.loadAll();
+    public List<WorkoutResponse> getWorkouts() throws SQLException {
+        return storage.loadAll().stream()
+                .map(WorkoutMapper::toResponse)
+                .toList();
     }
     @PostMapping("/workouts")
     @ResponseStatus(HttpStatus.CREATED)
@@ -45,7 +49,12 @@ public class WorkoutController {
     }
 
     @GetMapping("/workouts/{id}")
-    public ResponseEntity<Workout> getWorkoutById(@PathVariable("id") long id) throws SQLException{
-            return ResponseEntity.of(storage.findById(id));
+    public ResponseEntity<WorkoutResponse> getWorkoutById(
+            @PathVariable("id") long id
+    ) throws SQLException{
+            return ResponseEntity.of(
+                    storage.findById(id)
+                            .map(WorkoutMapper::toResponse)
+            );
     }
 }
