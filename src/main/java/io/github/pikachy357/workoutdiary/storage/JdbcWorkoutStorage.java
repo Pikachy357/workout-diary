@@ -26,6 +26,7 @@ public class JdbcWorkoutStorage {
             return loadWorkouts(connection);
         }
     }
+
     public Optional<Workout> findById(long id) throws SQLException {
         String sql = "SELECT * FROM workouts WHERE id = ?";
         try (Connection connection = DriverManager.getConnection(url, user, password);
@@ -95,12 +96,13 @@ public class JdbcWorkoutStorage {
         }
     }
 
-    public void save(Workout workout) throws SQLException {
+    public long save(Workout workout) throws SQLException {
         try(Connection connection = DriverManager.getConnection(url, user, password);){
             connection.setAutoCommit(false);
             try {
-                insertWorkoutWithExercises(workout, connection);
+                long id = insertWorkoutWithExercises(workout, connection);
                 connection.commit();
+                return id;
             } catch (SQLException e) {
                 connection.rollback();
                 throw e;
@@ -108,7 +110,7 @@ public class JdbcWorkoutStorage {
         }
     }
 
-    private void insertWorkoutWithExercises(Workout workout, Connection connection) throws SQLException {
+    private long insertWorkoutWithExercises(Workout workout, Connection connection) throws SQLException {
         long workoutId = insertWorkout(connection, workout);
         for (Exercise exercise : workout.getExercises()){
             long exerciseId = insertExercise(connection, exercise, workoutId);
@@ -116,6 +118,7 @@ public class JdbcWorkoutStorage {
                 insertExerciseSet(connection, set, exerciseId);
             }
         }
+        return workoutId;
     }
 
     private long insertWorkout(Connection connection, Workout workout) throws SQLException {
@@ -129,6 +132,7 @@ public class JdbcWorkoutStorage {
             }
         }
     }
+
     private long insertExercise(Connection connection, Exercise exercise, long workoutId) throws SQLException {
         String sql = "INSERT INTO exercises (workout_id, name, description) VALUES (?, ?, ?) RETURNING id";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -141,6 +145,7 @@ public class JdbcWorkoutStorage {
             }
         }
     }
+
     private void insertExerciseSet(Connection connection, ExerciseSet set, long exerciseId) throws SQLException {
         String sql = "INSERT INTO exercise_sets (exercise_id, weight, reps, difficulty, comment) VALUES (?, ?, ?, ?, ?);";
         try(PreparedStatement statement = connection.prepareStatement(sql)) {
