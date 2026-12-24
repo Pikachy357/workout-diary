@@ -110,6 +110,15 @@ public class JdbcWorkoutStorage {
         }
     }
 
+    public boolean deleteById(long id) throws SQLException {
+        String sql = "DELETE FROM workouts WHERE id = ?";
+        try(Connection connection = DriverManager.getConnection(url, user, password);
+            PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setLong(1, id);
+            return statement.executeUpdate() == 1;
+        }
+    }
+
     private long insertWorkoutWithExercises(Workout workout, Connection connection) throws SQLException {
         long workoutId = insertWorkout(connection, workout);
         for (Exercise exercise : workout.getExercises()){

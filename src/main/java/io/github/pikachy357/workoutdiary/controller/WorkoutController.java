@@ -44,4 +44,14 @@ public class WorkoutController {
                             .map(WorkoutMapper::toResponse)
             );
     }
+
+    @DeleteMapping("/workouts/{id}")
+    public ResponseEntity<Void> deleteWorkoutById(@PathVariable("id") long id) throws SQLException{
+        boolean deleted = storage.deleteById(id);
+        if (deleted){
+            return ResponseEntity.noContent().build();
+        } else{
+            return ResponseEntity.notFound().build();
+        }
+    }
 }
